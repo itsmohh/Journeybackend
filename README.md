@@ -424,7 +424,7 @@ firebase functions:log --follow
 ```
 
 ### Monitor
-- **Firebase Console:** https://console.firebase.google.com/project/journey-4070e
+- **Firebase Console:** https://console.firebase.google.com
 - **Health Check:** https://us-central1-journey-4070e.cloudfunctions.net/health
 
 ---
