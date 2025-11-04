@@ -1,0 +1,71 @@
+Build a modern web application (React/Next.js) for Journey - a college guidance platform for high school students.
+
+BACKEND: Fully built Firebase Cloud Functions (production-ready)
+API BASE URL: https://us-central1-journey-4070e.cloudfunctions.net
+
+YOUR TASK: Build the web frontend that connects to my existing backend.
+
+KEY FEATURES TO BUILD:
+1. Student authentication (Firebase Auth)
+2. Personalized college recommendations (15 colleges based on career goal)
+3. College search & browse (6,800+ colleges)
+4. Follow colleges
+5. Browse high school programs (Stanford, MIT, Harvard, etc.)
+6. Feed of programs from followed colleges
+7. AI guidance chat
+8. User profile with career goal
+
+CRITICAL REQUIREMENTS:
+- User profile MUST have "careerGoal" field in Firestore (required for recommendations)
+- Handle rate limiting (5 req/min for AI endpoints, 60 req/min for reads)
+- Use Firebase Authentication tokens in headers: Authorization: Bearer {token}
+- Mobile-responsive design
+- Optimistic UI updates for follow/unfollow
+- Loading states (some endpoints take 2-5 seconds)
+
+MAIN API ENDPOINTS:
+- GET /recommendedColleges (requires auth) - Returns 15 personalized colleges
+- GET /searchColleges?q={query} - Search colleges
+- GET /colleges?limit=100 - Browse all colleges
+- POST /followCollege (requires auth) - Follow a college
+- POST /unfollowCollege (requires auth) - Unfollow
+- GET /getFollowedColleges (requires auth) - List followed colleges
+- GET /getFeed (requires auth) - Programs from followed colleges
+- GET /getPrograms?limit=50 - Browse high school programs
+- POST /guidance (requires auth, rate limited) - AI college guidance chat
+- GET /health - System health check
+
+DATA MODELS:
+User (Firestore: users/{uid}): { careerGoal, gradeLevel, email, role }
+College: { id, name, state, city, admissionRate, avgCost, medianEarnings, majors[], website, logo_url }
+Program: { program_name, organization, program_type, cost, deadline, website_url, collegeId }
+
+TECH STACK RECOMMENDATION:
+- Next.js 14+ (App Router) or React 18+
+- TypeScript
+- Tailwind CSS + shadcn/ui
+- Firebase SDK for auth
+- React Query for data fetching
+
+FIREBASE CONFIG NEEDED:
+- projectId: "journey-4070e"
+- authDomain: "journey-4070e.firebaseapp.com"
+(I'll provide full credentials)
+
+USER FLOWS:
+1. Sign up → Set career goal (onboarding) → View recommendations → Follow colleges → Browse programs
+2. Search colleges → View details → Follow → See in feed
+3. Browse programs → Filter by type/cost → Apply via external link
+
+IMPORTANT NOTES:
+- Career goal is REQUIRED for recommendations (force onboarding if missing)
+- Add loading states everywhere (recommendations take 2-5s)
+- Handle 429 rate limit errors gracefully
+- Follow/unfollow should feel instant (optimistic updates)
+- Mobile-first responsive design
+- College cards should show: logo, name, location, admission rate, cost, follow button
+
+See WEB_FRONTEND_PROMPT.md for complete API reference with all 32 endpoints, code examples, and detailed specifications.
+
+Start with MVP: Auth → Recommendations → Search → Follow → Profile
+

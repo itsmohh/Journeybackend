@@ -1,0 +1,21 @@
+{
+  "name": "journey-functions",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18 <23"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.67.0",
+    "algoliasearch": "^5.40.1",
+    "cors": "^2.8.5",
+    "csv-parser": "^3.2.0",
+    "exa-js": "^1.10.2",
+    "firebase-admin": "^13.5.0",
+    "firebase-functions": "^6.5.0"
+  }
+}

@@ -1,0 +1,48 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Service Account Keys (IMPORTANT - never commit!)
+serviceAccountKey.json
+*-key.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Build
+dist/
+build/
+
+# Temporary files
+*.tmp
+temp/
+
+# CSV data (large file)
+District_School_Data.csv
+
+# Package locks (optional - some teams include these)
+# package-lock.json
+
+
+

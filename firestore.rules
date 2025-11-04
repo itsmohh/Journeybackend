@@ -1,0 +1,147 @@
+// Updated Firestore security rules with collegeClaims support
+// Copy this entire block and replace your current rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function adminDistrictId() {
+      return adminDoc().data.district_id;
+    }
+
+    // College-role helpers
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isCollege() {
+      return isSignedIn() && userDoc().data.role == 'college';
+    }
+    function userCollegeId() {
+      return userDoc().data.collegeId;
+    }
+
+    // Admin docs
+    match /admins/{adminId} {
+      allow read, write: if isSignedIn() && request.auth.uid == adminId;
+    }
+
+    // Users:
+    match /users/{userId} {
+      allow read: if isSignedIn() && (
+        request.auth.uid == userId ||
+        (isAdmin() && resource.data.district_id == adminDistrictId())
+      );
+      // Allow both create and update by the owner
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User colleges subcollection
+    match /users/{userId}/colleges/{collegeId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User saved programs subcollection
+    match /users/{userId}/programs/{programId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Colleges - public read; writes by admins only
+    match /colleges/{collegeId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // College followers - owner-only create/read/delete
+    match /collegeFollowers/{followId} {
+      // Create: owner-only; must supply uid, collegeId, createdAt
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.collegeId is string
+        && request.resource.data.createdAt is string;
+
+      // Read: owner-only (list their own follows)
+      allow read: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+
+      // Delete: owner-only
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+
+      // No updates to follow records
+      allow update: if false;
+    }
+
+    // College claims - user creates claim, admin can read/approve
+    match /collegeClaims/{claimId} {
+      // Create: owner can submit a claim (via function)
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid;
+
+      // Read: owner can read their claim, admin can read all
+      allow read: if isSignedIn() && (
+        resource.data.uid == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Update/Delete: admin-only
+      allow update, delete: if isAdmin();
+    }
+
+    // Programs - public read; college can post/update own; curated admin-only
+    match /programs/{programId} {
+      // Public read for app UI
+      allow read: if true;
+
+      // College-posted programs: create
+      allow create: if isCollege()
+        && request.resource.data.sourceType == 'college'
+        && request.resource.data.collegeId == userCollegeId()
+        && request.resource.data.program_name is string
+        && request.resource.data.postedBy == request.auth.uid
+        && request.resource.data.postedAt is string
+        && request.resource.data.isActive is bool;
+
+      // College-posted programs: update (no ownership/source escalation)
+      allow update: if isCollege()
+        && resource.data.sourceType == 'college'
+        && resource.data.collegeId == userCollegeId()
+        && request.resource.data.sourceType == 'college'
+        && request.resource.data.collegeId == resource.data.collegeId
+        && request.resource.data.postedBy == resource.data.postedBy;
+
+      // Delete by owner-college or admin
+      allow delete: if (isCollege() && resource.data.sourceType == 'college' && resource.data.collegeId == userCollegeId())
+        || isAdmin();
+
+      // Curated programs: admin-only management
+      allow create, update, delete: if request.resource.data.sourceType == 'curated' && isAdmin();
+    }
+
+    // Career roadmaps:
+    match /careerRoadmaps/{roadmapId} {
+      // Reads: owner, or district admin for that owner
+      allow read: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        (isAdmin() &&
+          get(/databases/$(database)/documents/users/$(resource.data.userId)).data.district_id == adminDistrictId())
+      );
+
+      // Creates: check request.resource (document doesn't exist yet)
+      allow create: if isSignedIn() &&
+        request.resource.data.userId == request.auth.uid;
+
+      // Updates/Deletes: check existing resource
+      allow update, delete: if isSignedIn() &&
+        resource.data.userId == request.auth.uid;
+    }
+  }
+}
